@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Deshi Tok - Login & Sign Up</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+    body { background: radial-gradient(circle at top, #2a1008, #000 75%); color: #fff; height: 100dvh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .card { width: 100%; max-width: 350px; display: none; flex-direction: column; gap: 12px; text-align: center; }
+    .card.active { display: flex; }
+    .logo-box { width: 68px; height: 68px; margin: 0 auto; border-radius: 18px; background: linear-gradient(135deg, #ff5722, #e91e63); display: flex; justify-content: center; align-items: center; font-size: 34px; box-shadow: 0 4px 15px rgba(255,87,34,0.4); }
+    .inp { width: 100%; padding: 13px 15px; border-radius: 10px; border: 1px solid #333; background: #161616; color: #fff; font-size: 14px; outline: none; }
+    .inp:focus { border-color: #ff5722; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(90deg, #ff5722, #e91e63); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 4px; }
+    .otp-row { display: flex; justify-content: center; gap: 10px; margin: 8px 0; }
+    .otp-box { width: 50px; height: 54px; text-align: center; font-size: 20px; font-weight: bold; border-radius: 10px; border: 1px solid #ff5722; background: #161616; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Sign Up -->
+  <div class="card active" id="s1">
+    <div class="logo-box">🎵</div>
+    <h2 style="color:#ff5722;">Deshi Tok</h2>
+    <p style="font-size:13px; color:#aaa;">नया अकाउंट बनाएं (Sign Up)</p>
+    <input type="text" id="nameInp" class="inp" placeholder="पूरा नाम (Full Name)">
+    <input type="text" class="inp" placeholder="मोबाइल नंबर या ईमेल">
+    <input type="password" class="inp" placeholder="पासवर्ड बनाएं">
+    <button class="btn" onclick="goOTP()">Sign Up करें</button>
+    <p style="font-size:12px; color:#aaa;">पहले से अकाउंट है? <span style="color:#ff5722; font-weight:bold; cursor:pointer;" onclick="show('s2')">Log In करें</span></p>
+  </div>
+
+  <!-- 2. Log In -->
+  <div class="card" id="s2">
+    <div class="logo-box">🎵</div>
+    <h2 style="color:#ff5722;">Welcome Back!</h2>
+    <p style="font-size:13px; color:#aaa;">अपने Deshi Tok अकाउंट में लॉगिन करें</p>
+    <input type="text" class="inp" placeholder="मोबाइल नंबर या ईमेल">
+    <input type="password" class="inp" placeholder="पासवर्ड">
+    <button class="btn" onclick="openApp()">Log In करें</button>
+    <p style="font-size:12px; color:#aaa;">नया अकाउंट चाहिए? <span style="color:#ff5722; font-weight:bold; cursor:pointer;" onclick="show('s1')">Sign Up करें</span></p>
+  </div>
+
+  <!-- 3. OTP Verification -->
+  <div class="card" id="s3">
+    <h2 style="color:#ff5722;">Verify OTP</h2>
+    <p style="font-size:13px; color:#aaa;">4-अंकों का कोड डालें (डेमो: 1234)</p>
+    <div class="otp-row">
+      <input type="number" class="otp-box" value="1">
+      <input type="number" class="otp-box" value="2">
+      <input type="number" class="otp-box" value="3">
+      <input type="number" class="otp-box" value="4">
+    </div>
+    <button class="btn" onclick="show('s4')">Verify & Continue</button>
+  </div>
+
+  <!-- 4. Create Profile -->
+  <div class="card" id="s4">
+    <h2 style="color:#ff5722;">Create Profile</h2>
+    <p style="font-size:12px; color:#aaa;">अपनी Deshi Tok प्रोफ़ाइल सेट करें</p>
+    <input type="text" id="userInp" class="inp" placeholder="Username (जैसे: @SanjitOfficial)">
+    <input type="text" class="inp" placeholder="Bio (जैसे: Creator, Bihar)">
+    <button class="btn" onclick="openApp()">Save & Continue 🚀</button>
+  </div>
+
+  <script>
+    function show(id) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+    function goOTP() {
+      const n = document.getElementById('nameInp').value;
+      if (!n) { alert('कृपया अपना नाम लिखें!'); return; }
+      document.getElementById('userInp').value = '@' + n.replace(/\s+/g, '');
+      show('s3');
+    }
+    function openApp() {
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
