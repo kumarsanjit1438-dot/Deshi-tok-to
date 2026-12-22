@@ -2,318 +2,349 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Deshi Tok</title>
   <style>
-    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
-    body{background:#000;color:#fff;height:100vh;overflow:hidden}
-    .top{position:fixed;top:0;width:100%;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.85);z-index:20}
-    .logo{font-size:20px;font-weight:800;color:#ff5722}
-    .pill{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700;border:none;color:#fff;cursor:pointer}
-    .scr{display:none;height:100vh;width:100%;overflow-y:auto;padding:62px 14px 85px}
-    .scr.act{display:block}
-    #home{padding:0;scroll-snap-type:y mandatory}
-    .slide{position:relative;height:100vh;width:100%;scroll-snap-align:start;background:#0a0a0a;display:flex;align-items:center;justify-content:center}
-    .media{width:100%;height:100%;object-fit:contain;background:#000}
-    .p-ic{position:absolute;font-size:50px;background:rgba(0,0,0,0.6);padding:12px 20px;border-radius:50%;display:none;pointer-events:none}
-    .info{position:absolute;bottom:75px;left:14px;right:75px;text-shadow:0 1px 4px #000}
-    .acts{position:absolute;bottom:75px;right:12px;display:flex;flex-direction:column;gap:14px;z-index:15}
-    .abtn{background:rgba(0,0,0,0.65);border:none;color:#fff;width:46px;height:46px;border-radius:50%;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-    .abtn span{font-size:10px;margin-top:2px}
-    .inp{width:100%;padding:11px;margin-bottom:9px;border-radius:10px;border:1px solid #333;background:#141414;color:#fff}
-    .btn{width:100%;padding:11px;border-radius:10px;border:none;background:#ff5722;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px}
-    .cbox{position:relative;width:100%;height:320px;background:#111;border-radius:14px;overflow:hidden;margin-bottom:8px;display:flex;align-items:center;justify-content:center}
-    #camV,#liveV{width:100%;height:100%;object-fit:contain}
-    #snapI{width:100%;height:100%;object-fit:contain;display:none}
-    .frow{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-    .chip{padding:5px 11px;border-radius:14px;background:#222;color:#fff;border:1px solid #444;font-size:11px;white-space:nowrap;cursor:pointer}
-    .chip.sel{background:#ff5722;border-color:#ff5722}
-    .nav{position:fixed;bottom:0;width:100%;height:60px;background:#0a0a0a;border-top:1px solid #222;display:flex;justify-content:space-around;align-items:center;z-index:20}
-    .nav button{background:none;border:none;color:#888;font-size:11px;cursor:pointer}
-    .nav button.act{color:#ff5722;font-weight:700}
-    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:30;padding:65px 16px;overflow-y:auto}
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background: #000; color: #fff; overflow: hidden; height: 100vh; width: 100vw; }
+    .top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent); }
+    .brand { font-size: 20px; font-weight: 900; background: linear-gradient(90deg, #ff2a6d, #ff7a00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .live-pill { background: #ff2a6d; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 20px; cursor: pointer; }
+    .feed { height: 100vh; width: 100vw; overflow-y: scroll; scroll-snap-type: y mandatory; }
+    .feed::-webkit-scrollbar { display: none; }
+    .post { position: relative; height: 100vh; width: 100vw; scroll-snap-align: start; background: #111; display: flex; justify-content: center; align-items: center; }
+    .post video, .post img { width: 100%; height: 100%; object-fit: cover; }
+    .actions { position: absolute; right: 12px; bottom: 95px; display: flex; flex-direction: column; gap: 18px; align-items: center; z-index: 20; }
+    .act-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .act-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.15); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; font-size: 20px; }
+    .act-btn span { font-size: 12px; font-weight: 600; text-shadow: 0 1px 4px #000; }
+    .info { position: absolute; left: 14px; right: 75px; bottom: 85px; z-index: 20; }
+    .info h4 { font-size: 16px; font-weight: 700; margin-bottom: 5px; text-shadow: 0 1px 4px #000; }
+    .info p { font-size: 13px; color: #eee; margin-bottom: 6px; text-shadow: 0 1px 4px #000; }
+    .views-tag { font-size: 12px; color: #ff9e44; font-weight: 600; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #0b0b10; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; z-index: 60; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #aaa; cursor: pointer; gap: 3px; }
+    .nav-item.active { color: #fff; font-weight: 700; }
+    .plus-btn { width: 46px; height: 34px; border-radius: 10px; background: linear-gradient(90deg, #ff2a6d, #ff7a00); display: flex; justify-content: center; align-items: center; font-size: 22px; font-weight: 900; color: #fff; }
+    .screen { position: fixed; inset: 0; background: #0d0d14; z-index: 80; display: none; flex-direction: column; padding: 20px; overflow-y: auto; padding-bottom: 85px; }
+    .screen.active { display: flex; }
+    .scr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { font-size: 22px; cursor: pointer; background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+    .cam-box { width: 100%; height: 310px; background: #000; border-radius: 16px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.15); margin-bottom: 12px; }
+    #camVideo { width: 100%; height: 100%; object-fit: cover; transform: none !important; }
+    .rec-badge { position: absolute; top: 12px; left: 12px; background: #ff1e42; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; display: none; }
+    .cam-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; background: linear-gradient(90deg, #ff2a6d, #ff7a00); }
+    .btn-sec { background: rgba(255,255,255,0.12); }
+    .btn-rec { background: #e60023; }
+    .inp { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #fff; margin-bottom: 12px; font-size: 14px; }
+    .prof-card { background: rgba(255,255,255,0.06); border-radius: 18px; padding: 20px; text-align: center; margin-bottom: 16px; }
+    .avatar { width: 74px; height: 74px; border-radius: 50%; background: linear-gradient(135deg, #ff2a6d, #ff7a00); display: flex; justify-content: center; align-items: center; font-size: 30px; font-weight: 800; margin: 0 auto 10px; }
+    .stats { display: flex; justify-content: space-around; margin: 16px 0; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 12px; }
+    .wallet-box { background: linear-gradient(135deg, #1b3a2b, #0f2419); border: 1px solid #2ecc71; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .drawer { position: fixed; bottom: 0; left: 0; right: 0; height: 60vh; background: #161622; border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 90; display: none; flex-direction: column; padding: 16px; }
+    .drawer.active { display: flex; }
+    .comm-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+    .comm-item { background: rgba(255,255,255,0.06); padding: 10px 12px; border-radius: 10px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="logo">Deshi Tok</div>
-    <div style="display:flex;gap:8px">
-      <button class="pill" style="background:#e91e63" onclick="go('live',this)">• LIVE</button>
-      <div class="pill" style="background:#1c1c1c;border:1px solid #ff9800;color:#ff9800" id="wDisp">₹0.00</div>
+
+  <div class="top-bar">
+    <div class="brand">Deshi Tok</div>
+    <div class="live-pill" onclick="openLive()">🔴 GO LIVE</div>
+  </div>
+
+  <div class="feed" id="feedContainer"></div>
+
+  <div class="screen" id="uploadScreen">
+    <div class="scr-head">
+      <h3>Record or Upload</h3>
+      <div class="close-btn" onclick="closeScreens()">✕</div>
     </div>
-  </div>
-
-  <!-- Home Feed -->
-  <div id="home" class="scr act"><div id="feed" style="padding:80px 20px">Connecting to Firestore...</div></div>
-
-  <!-- Search -->
-  <div id="srch" class="scr">
-    <h3 style="margin-bottom:10px">Search Creators & Videos</h3>
-    <input id="qInp" class="inp" placeholder="Type name or caption..." onkeyup="doSearch()">
-    <div id="sRes"></div>
-  </div>
-
-  <!-- Camera & Upload -->
-  <div id="post" class="scr">
-    <h3 style="margin-bottom:8px">Create & Upload</h3>
-    <div class="cbox"><video id="camV" autoplay playsinline muted></video><img id="snapI" alt="Captured"></div>
-    <div class="frow" id="fBar"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
-      <button class="btn" style="background:#2196f3" onclick="startCam()">📷 Camera</button>
-      <button class="btn" style="background:#9c27b0" onclick="flipCam()">🔄 Rotate/Flip</button>
-      <button class="btn" style="background:#4caf50" onclick="takePhoto()">📸 Click Photo</button>
+    <div class="cam-box">
+      <div class="rec-badge" id="recBadge">● REC</div>
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="snapCanvas" style="display:none;"></canvas>
     </div>
-    <label class="btn" style="background:#673ab7;display:block;text-align:center">
-      📁 Upload Video / Photo from Phone
-      <input type="file" accept="image/*,video/*" style="display:none" onchange="pickFile(this)">
-    </label>
-    <p id="fStat" style="font-size:12px;color:#4caf50;margin-bottom:6px"></p>
-    <input id="songSearch" class="inp" placeholder="Type Hindi or Bhojpuri song name..." onkeyup="filterSongs()">
-    <select id="songSel" class="inp"></select>
-    <audio id="audPrev" controls style="width:100%;height:34px;margin-bottom:8px"></audio>
-    <input id="cap" class="inp" placeholder="Write caption...">
-    <input id="vurl" class="inp" placeholder="Or paste Video MP4 URL (optional)">
-    <button id="pub" class="btn">🚀 Publish to Firestore</button>
-  </div>
-
-  <!-- Live Stream -->
-  <div id="live" class="scr">
-    <h3 style="margin-bottom:8px;color:#e91e63">• Live Stream</h3>
-    <div class="cbox"><video id="liveV" autoplay playsinline muted></video></div>
-    <div style="display:flex;gap:8px">
-      <button class="btn" style="background:#e91e63" onclick="startLive()">Start Live</button>
-      <button class="btn" style="background:#333" onclick="rotateLive()">🔄 Rotate Camera</button>
+    <div class="cam-controls">
+      <button class="btn btn-sec" onclick="startStraightCamera('environment')">Back Cam</button>
+      <button class="btn btn-sec" onclick="startStraightCamera('user')">Front Cam</button>
+      <button class="btn btn-sec" onclick="captureStraightPhoto()">📸 Photo</button>
     </div>
-    <p style="font-size:12px;color:#aaa">Earn ₹50 per 1,000 views while streaming!</p>
+    <div class="cam-controls">
+      <button class="btn btn-rec" id="recBtn" onclick="toggleVideoRecord()">🎥 Record Video</button>
+      <label class="btn btn-sec" style="text-align:center;">
+        📁 Upload from Gallery
+        <input type="file" id="galleryFile" accept="video/*,image/*" style="display:none;" onchange="handleFileSelect(event)">
+      </label>
+    </div>
+    <div id="mediaStatus" style="font-size:12px; color:#2ecc71; margin-bottom:10px; text-align:center;"></div>
+    <input type="text" id="postCaption" class="inp" placeholder="Write a video caption...">
+    <button class="btn" id="publishBtn" onclick="publishPost()">🚀 Publish Now (+₹0.10)</button>
   </div>
 
-  <!-- Profile & Auth -->
-  <div id="prof" class="scr">
-    <div id="profCard" style="background:#141414;padding:18px;border-radius:14px;text-align:center">
-      <h2 id="pName">@user</h2>
-      <p id="pBio" style="color:#aaa;margin:8px 0">...</p>
-      <div style="background:#1f1f1f;padding:12px;border-radius:10px;margin:12px 0">
-        <p style="font-size:12px;color:#aaa">Earnings (₹50 / 1,000 Views)</p>
-        <h3 style="color:#ff9800;margin-top:4px" id="pWal">₹0.00</h3>
+  <div class="screen" id="liveScreen">
+    <div class="scr-head">
+      <h3>🔴 Live Stream</h3>
+      <div class="close-btn" onclick="closeScreens()">✕</div>
+    </div>
+    <div class="cam-box" style="height: 440px;">
+      <video id="liveVideo" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:none;"></video>
+    </div>
+    <p style="text-align:center; color:#aaa; font-size:13px; margin-bottom:12px;">You are live! Viewers can watch and support you.</p>
+    <button class="btn" onclick="closeScreens()">End Live Stream</button>
+  </div>
+
+  <div class="screen" id="profileScreen">
+    <div class="scr-head">
+      <h3>My Profile</h3>
+      <div class="close-btn" onclick="closeScreens()">✕</div>
+    </div>
+    <div class="prof-card">
+      <div class="avatar" id="profAvatar">DT</div>
+      <h3 id="profName">Loading...</h3>
+      <p id="profBio" style="color:#aaa; font-size:13px; margin-top:4px;">Deshi Tok Creator</p>
+      <div class="stats">
+        <div><b id="statPosts">0</b><br><span style="font-size:12px;color:#aaa;">Posts</span></div>
+        <div><b id="statFollowers">0</b><br><span style="font-size:12px;color:#aaa;">Followers</span></div>
+        <div><b id="statViews">0</b><br><span style="font-size:12px;color:#aaa;">Views</span></div>
       </div>
-      <button id="out" class="btn" style="background:#333">Log Out</button>
     </div>
+    <div class="wallet-box">
+      <div>
+        <div style="font-size:12px; color:#8ee4af;">Creator Wallet Balance</div>
+        <div style="font-size:22px; font-weight:800; color:#fff;">₹ <span id="walletBal">0.00</span></div>
+        <div style="font-size:11px; color:#aaa;">Earn ₹1 per 100 views & ₹0.10 per post</div>
+      </div>
+      <button class="btn" style="flex:none; padding:10px 16px;" onclick="withdrawMoney()">Withdraw</button>
+    </div>
+    <input type="text" id="editNameInp" class="inp" placeholder="Update Display Name">
+    <input type="text" id="editBioInp" class="inp" placeholder="Update Bio">
+    <button class="btn" onclick="updateProfile()">Save Profile</button>
+    <button class="btn btn-sec" style="margin-top:10px;" onclick="logoutUser()">Logout</button>
   </div>
 
-  <!-- Login / Create Profile Modal -->
-  <div id="authMod" class="modal">
-    <div style="background:#141414;padding:18px;border-radius:14px">
-      <h2 style="color:#ff5722;margin-bottom:12px;text-align:center">Deshi Tok Login / Sign Up</h2>
-      <input id="aUser" class="inp" placeholder="Username (for new profile)">
-      <input id="aBio" class="inp" placeholder="Bio (for new profile)">
-      <input id="aEmail" class="inp" type="email" placeholder="Email Address">
-      <input id="aPass" class="inp" type="password" placeholder="Password (min 6 chars)">
-      <button id="btnLogin" class="btn">Log In</button>
-      <button id="btnSignup" class="btn" style="background:#2196f3">Create New Profile</button>
+  <div class="drawer" id="commDrawer">
+    <div class="scr-head" style="margin-bottom:6px;">
+      <h4>Comments</h4>
+      <div class="close-btn" onclick="document.getElementById('commDrawer').classList.remove('active')">✕</div>
     </div>
-  </div>
-
-  <!-- Comments Modal -->
-  <div id="cMod" class="modal">
-    <div style="background:#141414;padding:16px;border-radius:14px">
-      <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>Comments</h3><button onclick="cMod.style.display='none'" style="background:none;border:none;color:#fff;font-size:18px">✕</button></div>
-      <div id="cList" style="max-height:200px;overflow-y:auto;margin-bottom:10px"></div>
-      <input id="cInp" class="inp" placeholder="Write a comment...">
-      <button id="cSend" class="btn">Send</button>
+    <div class="comm-list" id="commList"></div>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="commInput" class="inp" style="margin:0;" placeholder="Add a comment...">
+      <button class="btn" style="flex:none; width:80px;" onclick="submitComment()">Send</button>
     </div>
   </div>
 
   <div class="nav">
-    <button class="act" onclick="go('home',this)">🏠<br>Home</button>
-    <button onclick="go('srch',this)">🔍<br>Search</button>
-    <button onclick="go('post',this)">➕<br>Create</button>
-    <button onclick="go('live',this)">📡<br>Live</button>
-    <button onclick="go('prof',this)">👤<br>Profile</button>
-  </div>
-  <canvas id="cvs" style="display:none"></canvas>
-
-  <script>
-    const SONGS = [
-      {n:"No Song",u:""},
-      {n:"Bhojpuri Hit - Lollipop Vibe",u:"https://soundhelix.com"},
-      {n:"Bhojpuri Romantic - Ratiya Ke Rani",u:"https://soundhelix.com"},
-      {n:"Bhojpuri DJ - Gaon Ki Mitti",u:"https://soundhelix.com"},
-      {n:"Hindi Romantic - Dil Ki Baat",u:"https://soundhelix.com"},
-      {n:"Hindi Party - Desi Dance",u:"https://soundhelix.com"}
-    ];
-    const FILTERS = [["Normal","none"],["Warm","sepia(.4) saturate(1.5)"],["Cool","hue-rotate(180deg)"],["B&W","grayscale(1)"],["Vintage","sepia(.8)"],["Vivid","saturate(2.2)"],["Bright","brightness(1.3)"],["Dark","brightness(.7)"],["Contrast","contrast(1.6)"],["Invert","invert(.9)"],["Pink","hue-rotate(300deg)"],["Green","hue-rotate(90deg)"],["Blue","hue-rotate(210deg)"],["Gold","sepia(.6) brightness(1.2)"],["Drama","contrast(1.8) grayscale(.4)"],["Soft","blur(1px)"],["Retro","sepia(.5) contrast(1.3)"],["Neon","saturate(3) hue-rotate(45deg)"],["Fade","opacity(.8)"],["Cinema","contrast(1.4)"]];
-    let curF="none",capData="",vidBlob="",facing="user",rot=0,liveRot=0;
-
-    function filterSongs(){
-      const q=songSearch.value.toLowerCase();
-      songSel.innerHTML=SONGS.filter(s=>s.n.toLowerCase().includes(q)).map(s=>`<option value="${s.u}">${s.n}</option>`).join("");
-    }
-    filterSongs();
-    songSel.onchange=()=>{audPrev.src=songSel.value;if(songSel.value)audPrev.play();};
-
-    fBar.innerHTML=FILTERS.map((f,i)=>`<button class="chip ${i===0?'sel':''}" onclick="setF('${f[1]}',this)">${f[0]}</button>`).join("");
-    window.setF=(f,b)=>{curF=f;camV.style.filter=snapI.style.filter=f;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
-
-    window.startCam=async()=>{
-      snapI.style.display="none";camV.style.display="block";capData="";
-      if(camV.srcObject)camV.srcObject.getTracks().forEach(t=>t.stop());
-      camV.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
-      applyCamStyle();
+    window.openUpload = function() {
+      window.closeScreens();
+      selectedBlob = null;
+      document.getElementById('mediaStatus').innerText = "";
+      document.getElementById('uploadScreen').classList.add('active');
+      window.startStraightCamera('environment');
     };
-    function applyCamStyle(){
-      const mir=facing==="user"?"scaleX(-1) ":"";
-      camV.style.transform=mir+`rotate(${rot}deg)`;
-    }
-    window.flipCam=()=>{
-      if(rot===0){rot=90;applyCamStyle();}
-      else{rot=0;facing=facing==="user"?"environment":"user";startCam();}
-    };
-    window.takePhoto=()=>{
-      if(!camV.srcObject)return alert("Tap Camera first!");
-      const w=camV.videoWidth||480,h=camV.videoHeight||640;
-      cvs.width=w;cvs.height=h;
-      const ctx=cvs.getContext('2d');
-      ctx.save();
-      if(facing==="user"){ctx.translate(w,0);ctx.scale(-1,1);}
-      ctx.filter=curF;
-      ctx.drawImage(camV,0,0,w,h);
-      ctx.restore();
-      capData=cvs.toDataURL("image/jpeg",0.65);
-      snapI.src=capData;snapI.style.filter="none";
-      camV.style.display="none";snapI.style.display="block";
-    };
-    window.pickFile=(inp)=>{
-      const f=inp.files[0];if(!f)return;
-      fStat.innerText="Selected: "+f.name;
-      if(f.type.startsWith("image/")){
-        const r=new FileReader();
-        r.onload=e=>{
-          const img=new Image();
-          img.onload=()=>{
-            const sc=Math.min(600/img.width,1);
-            cvs.width=img.width*sc;cvs.height=img.height*sc;
-            const ctx=cvs.getContext('2d');ctx.filter=curF;ctx.drawImage(img,0,0,cvs.width,cvs.height);
-            capData=cvs.toDataURL("image/jpeg",0.7);
-            snapI.src=capData;camV.style.display="none";snapI.style.display="block";
-          };img.src=e.target.result;
-        };r.readAsDataURL(f);
-      }else{
-        vidBlob=URL.createObjectURL(f);camV.srcObject=null;camV.src=vidBlob;camV.style.transform="none";
-        camV.style.display="block";snapI.style.display="none";
+
+    window.startStraightCamera = async function(facing) {
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: true });
+        const vid = document.getElementById('camVideo');
+        vid.srcObject = camStream;
+        vid.style.transform = "none";
+      } catch (e) {
+        alert("Camera access unavailable. You can upload directly from Gallery.");
       }
     };
-    window.startLive=async()=>{liveV.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});liveV.style.transform="scaleX(-1)";};
-    window.rotateLive=()=>{liveRot=(liveRot+90)%360;liveV.style.transform=`scaleX(-1) rotate(${liveRot}deg)`;};
-    window.go=(id,b)=>{
-      document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
-      document.getElementById(id).classList.add('act');
-      document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('act'));
-      if(b&&b.parentElement.classList.contains('nav'))b.classList.add('act');
-    };
-    window.togPlay=(el)=>{
-      const v=el.querySelector('video'),a=el.querySelector('audio'),ic=el.querySelector('.p-ic');
-      if(v){if(v.paused){v.play();ic.style.display="none";}else{v.pause();ic.style.display="block";}}
-      if(a){if(a.paused){a.play();ic.style.display="none";}else{a.pause();ic.style.display="block";}}
+
+    window.toggleVideoRecord = function() {
+      const btn = document.getElementById('recBtn');
+      const badge = document.getElementById('recBadge');
+      if (!isRecording) {
+        if (!camStream) { alert("Camera not ready."); return; }
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(camStream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          selectedBlob = new Blob(recordedChunks, { type: "video/webm" });
+          selectedType = "video";
+          document.getElementById('mediaStatus').innerText = "✅ Recorded video ready to publish!";
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.innerText = "⏹ Stop Recording";
+        badge.style.display = "block";
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.innerText = "🎥 Record Video";
+        badge.style.display = "none";
+      }
     };
 
-    (async()=>{
-      try{
-        const txt=await(await fetch('login.html')).text();
-        const m=txt.match(/const\s+firebaseConfig\s*=\s*(\{[\s\S]*?});/);
-        const cfg=(new Function("return "+m[1]))();
-        const u=["https://www.","gstatic.com","/firebasejs/10.7.1/"].join("");
-        const [A,B,C]=await Promise.all([import(u+"firebase-app.js"),import(u+"firebase-auth.js"),import(u+"firebase-firestore.js")]);
-        const app=A.initializeApp(cfg),auth=B.getAuth(app),db=C.getFirestore(app);
-        let me={username:"User",bio:"",wallet:0},posts=[],actId="";
+    window.captureStraightPhoto = function() {
+      const vid = document.getElementById('camVideo');
+      const canvas = document.getElementById('snapCanvas');
+      if (!vid.videoWidth) { alert("Camera not ready."); return; }
+      canvas.width = vid.videoWidth;
+      canvas.height = vid.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(blob => {
+        selectedBlob = blob;
+        selectedType = "image";
+        document.getElementById('mediaStatus').innerText = "✅ Straight photo captured!";
+      }, "image/jpeg", 0.85);
+    };
 
-        B.onAuthStateChanged(auth,async(user)=>{
-          if(!user){authMod.style.display="block";return;}
-          authMod.style.display="none";
-          const s=await C.getDoc(C.doc(db,"users",user.uid));
-          if(s.exists()){
-            me=s.data();
-            pName.innerText="@"+(me.username||"user");
-            pBio.innerText=me.bio||"";
-            pWal.innerText=wDisp.innerText="₹"+Number(me.wallet||0).toFixed(2);
-          }
-          load();
+    window.handleFileSelect = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedBlob = file;
+      selectedType = file.type.startsWith("video") ? "video" : "image";
+      document.getElementById('mediaStatus').innerText = "✅ Selected from gallery: " + file.name;
+    };
+
+    window.publishPost = async function() {
+      if (!selectedBlob) {
+        alert("Please record a video, take a photo, or choose from Gallery first.");
+        return;
+      }
+      const btn = document.getElementById('publishBtn');
+      btn.innerText = "Uploading...";
+      btn.disabled = true;
+      try {
+        const ext = selectedType === "video" ? "mp4" : "jpg";
+        const fileRef = window.stMod.ref(storage, "posts/" + currentUser.uid + "_" + Date.now() + "." + ext);
+        await window.stMod.uploadBytes(fileRef, selectedBlob);
+        const mediaUrl = await window.stMod.getDownloadURL(fileRef);
+
+        const caption = document.getElementById('postCaption').value.trim();
+        await window.dbMod.addDoc(window.dbMod.collection(db, "posts"), {
+          uid: currentUser.uid,
+          author: userProfile.name || "Creator",
+          caption: caption,
+          media: mediaUrl,
+          type: selectedType,
+          likes: 0,
+          views: 1,
+          comments: [],
+          createdAt: Date.now()
         });
 
-        btnLogin.onclick=async()=>{
-          try{await B.signInWithEmailAndPassword(auth,aEmail.value.trim(),aPass.value);}
-          catch(e){alert(e.message);}
-        };
-        btnSignup.onclick=async()=>{
-          try{
-            const cred=await B.createUserWithEmailAndPassword(auth,aEmail.value.trim(),aPass.value);
-            await C.setDoc(C.doc(db,"users",cred.user.uid),{username:aUser.value.trim()||"creator",bio:aBio.value.trim(),wallet:0});
-          }catch(e){alert(e.message);}
-        };
+        const newBal = (userProfile.wallet || 0) + 0.10;
+        userProfile.wallet = newBal;
+        await window.dbMod.updateDoc(window.dbMod.doc(db, "users", currentUser.uid), { wallet: newBal });
+        alert("Published successfully! ₹0.10 added to your Wallet.");
+        selectedBlob = null;
+        document.getElementById('postCaption').value = "";
+        window.closeScreens();
+        window.loadFeed();
+      } catch (err) {
+        alert("Upload failed (Enable Firebase Storage first): " + err.message);
+      }
+      btn.innerText = "🚀 Publish Now (+₹0.10)";
+      btn.disabled = false;
+    };
 
-        async function load(){
-          const snap=await C.getDocs(C.collection(db,"videos"));
-          posts=[];snap.forEach(d=>posts.push({id:d.id,...d.data()}));
-          if(!posts.length){feed.innerHTML="No posts yet. Tap Create (+) below!";return;}
-          feed.innerHTML=posts.map(p=>`
-            <div class="slide" onclick="togPlay(this)">
-              ${p.videoUrl?`<video class="media" src="${p.videoUrl}" autoplay loop playsinline></video>`
-                :p.photoData?`<img class="media" src="${p.photoData}">`
-                :`<div style="padding:24px;font-size:22px;text-align:center">${p.caption}</div>`}
-              ${p.songUrl?`<audio src="${p.songUrl}" autoplay loop></audio>`:""}
-              <div class="p-ic">⏸</div>
-              <div class="info">
-                <div style="font-weight:bold;color:#ff5722;font-size:16px">@${p.username}</div>
-                <p style="margin:4px 0">${p.caption}</p>
-                <small style="color:#ff9800">${p.songName||""}</small>
-              </div>
-              <div class="acts" onclick="event.stopPropagation()">
-                <button class="abtn" onclick="addView('${p.id}',${p.views||0},'${p.userId||""}')">👁<span>${p.views||0}</span></button>
-                <button class="abtn" onclick="lk('${p.id}',${p.likes||0})">❤️<span>${p.likes||0}</span></button>
-                <button class="abtn" onclick="openC('${p.id}')">💬<span>${(p.comments||[]).length}</span></button>
-                <button class="abtn" onclick="shareP('${p.caption}')">↗️<span>Share</span></button>
-              </div>
-            </div>
-          `).join("");
-        }
+    window.likePost = async function(id, currentLikes) {
+      const newLikes = currentLikes + 1;
+      document.getElementById('like-' + id).innerText = newLikes;
+      await window.dbMod.updateDoc(window.dbMod.doc(db, "posts", id), { likes: newLikes });
+    };
 
-        window.addView=async(id,v,uid)=>{
-          await C.updateDoc(C.doc(db,"videos",id),{views:v+1});
-          if(uid){
-            const r=C.doc(db,"users",uid),s=await C.getDoc(r);
-            if(s.exists()){const nw=Number(s.data().wallet||0)+0.05;await C.updateDoc(r,{wallet:nw});if(uid===auth.currentUser.uid)pWal.innerText=wDisp.innerText="₹"+nw.toFixed(2);}
-          }
-          load();
-        };
-        window.lk=async(id,n)=>{await C.updateDoc(C.doc(db,"videos",id),{likes:n+1});load();};
-        window.openC=id=>{
-          actId=id;const p=posts.find(x=>x.id===id);
-          cList.innerHTML=(p.comments||[]).map(c=>`<p style="padding:5px 0;border-bottom:1px solid #222;font-size:13px"><b>@${c.u}:</b> ${c.t}</p>`).join("")||"No comments yet.";
-          cMod.style.display="block";
-        };
-        cSend.onclick=async()=>{
-          if(!cInp.value.trim())return;
-          const p=posts.find(x=>x.id===actId);
-          await C.updateDoc(C.doc(db,"videos",actId),{comments:[...(p.comments||[]),{u:me.username||"user",t:cInp.value.trim()}]});
-          cInp.value="";cMod.style.display="none";load();
-        };
-        window.shareP=t=>navigator.share?navigator.share({title:"Deshi Tok",text:t,url:location.href}):alert("Copied: "+location.href);
-        window.doSearch=()=>{
-          const q=qInp.value.toLowerCase();
-          sRes.innerHTML=posts.filter(p=>(p.username||"").toLowerCase().includes(q)||(p.caption||"").toLowerCase().includes(q))
-            .map(p=>`<div style="background:#141414;padding:12px;border-radius:10px;margin-bottom:8px"><b style="color:#ff5722">@${p.username}</b><p>${p.caption}</p></div>`).join("");
-        };
-        pub.onclick=async()=>{
-          const fv=vurl.value.trim()||vidBlob;
-          if(!cap.value.trim()&&!capData&&!fv)return alert("Click photo, select file, or write caption!");
-          const sName=songSel.options[songSel.selectedIndex]?.text||"";
-          await C.addDoc(C.collection(db,"videos"),{userId:auth.currentUser.uid,username:me.username||"creator",caption:cap.value.trim(),videoUrl:fv,photoData:capData,songUrl:songSel.value,songName:sName,likes:0,views:0,comments:[]});
-          alert("Published to Firestore!");
-          cap.value=vurl.value=capData=vidBlob=fStat.innerText="";snapI.style.display="none";
-          go('home',document.querySelector('.nav button'));load();
-        };
-        out.onclick=async()=>{await B.signOut(auth);};
-      }catch(e){feed.innerHTML="Error: "+e.message+"";}
-    })();
+    window.openComments = async function(id) {
+      activePostId = id;
+      document.getElementById('commDrawer').classList.add('active');
+      const snap = await window.dbMod.getDoc(window.dbMod.doc(db, "posts", id));
+      const list = document.getElementById('commList');
+      list.innerHTML = "";
+      (snap.data().comments || []).forEach(c => {
+        const item = document.createElement('div');
+        item.className = "comm-item";
+        item.innerText = c.user + ": " + c.text;
+        list.appendChild(item);
+      });
+    };
+
+    window.submitComment = async function() {
+      const txt = document.getElementById('commInput').value.trim();
+      if (!txt || !activePostId) return;
+      const ref = window.dbMod.doc(db, "posts", activePostId);
+      const snap = await window.dbMod.getDoc(ref);
+      const comments = snap.data().comments || [];
+      comments.push({ user: userProfile.name || "User", text: txt });
+      await window.dbMod.updateDoc(ref, { comments });
+      document.getElementById('commInput').value = "";
+      window.openComments(activePostId);
+    };
+
+    window.sharePost = function() {
+      const url = window.location.href;
+      if (navigator.share) navigator.share({ title: "Deshi Tok", url });
+      else { navigator.clipboard.writeText(url); alert("App link copied!"); }
+    };
+
+    window.openLive = async function() {
+      window.closeScreens();
+      document.getElementById('liveScreen').classList.add('active');
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+        document.getElementById('liveVideo').srcObject = camStream;
+      } catch (e) {
+        alert("Camera/Mic permission required to go Live.");
+      }
+    };
+
+    window.openProfile = async function() {
+      window.closeScreens();
+      document.getElementById('profileScreen').classList.add('active');
+      document.getElementById('profName').innerText = userProfile.name || "Creator";
+      document.getElementById('profBio').innerText = userProfile.bio || "Deshi Tok Creator";
+      document.getElementById('profAvatar').innerText = (userProfile.name || "DT").slice(0,2).toUpperCase();
+      document.getElementById('editNameInp').value = userProfile.name || "";
+      document.getElementById('editBioInp').value = userProfile.bio || "";
+      document.getElementById('statFollowers').innerText = userProfile.followers || 0;
+
+      const q = window.dbMod.query(window.dbMod.collection(db, "posts"), window.dbMod.where("uid", "==", currentUser.uid));
+      const snap = await window.dbMod.getDocs(q);
+      let totalViews = 0;
+      snap.forEach(d => totalViews += (d.data().views || 0));
+      document.getElementById('statPosts').innerText = snap.size;
+      document.getElementById('statViews').innerText = totalViews;
+
+      const totalWallet = ((userProfile.wallet || 0) + (totalViews / 100)).toFixed(2);
+      document.getElementById('walletBal').innerText = totalWallet;
+    };
+
+    window.updateProfile = async function() {
+      const name = document.getElementById('editNameInp').value.trim();
+      const bio = document.getElementById('editBioInp').value.trim();
+      if (!name) return;
+      userProfile.name = name;
+      userProfile.bio = bio;
+      await window.dbMod.updateDoc(window.dbMod.doc(db, "users", currentUser.uid), { name, bio });
+      alert("Profile updated!");
+      window.openProfile();
+    };
+
+    window.withdrawMoney = function() {
+      const bal = parseFloat(document.getElementById('walletBal').innerText);
+      if (bal < 100) alert("Minimum withdrawal is ₹100.00.");
+      else alert("Withdrawal request submitted for ₹" + bal + "!");
+    };
+
+    window.logoutUser = async function() {
+      await window.authMod.signOut(auth);
+      window.location.href = "login.html";
+    };
+
+    window.closeScreens = function() {
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    };
   </script>
 </body>
 </html>
