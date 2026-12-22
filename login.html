@@ -1,128 +1,150 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deshi Tok - Login & Sign Up</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
-    body { background: radial-gradient(circle at top, #2a1008, #000 75%); color: #fff; height: 100dvh; display: flex; justify-content: center; align-items: center; padding: 20px; }
-    .card { width: 100%; max-width: 350px; display: none; flex-direction: column; gap: 12px; text-align: center; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background: radial-gradient(circle at top, #1f1f2e, #0b0b10); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; }
+    .card { width: 100%; max-width: 380px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px 22px; display: none; flex-direction: column; gap: 14px; backdrop-filter: blur(12px); box-shadow: 0 12px 35px rgba(0,0,0,0.5); }
     .card.active { display: flex; }
-    .logo-box { width: 68px; height: 68px; margin: 0 auto; border-radius: 18px; background: linear-gradient(135deg, #ff5722, #e91e63); display: flex; justify-content: center; align-items: center; font-size: 34px; box-shadow: 0 4px 15px rgba(255,87,34,0.4); }
-    .inp { width: 100%; padding: 13px 15px; border-radius: 10px; border: 1px solid #333; background: #161616; color: #fff; font-size: 14px; outline: none; }
+    .logo-box { width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, #ff2a6d, #ff7a00); display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: 900; margin: 0 auto 6px; box-shadow: 0 6px 20px rgba(255,42,109,0.4); }
+    h2 { text-align: center; font-size: 22px; font-weight: 700; }
+    p.sub { text-align: center; font-size: 13px; color: #aaa; margin-bottom: 6px; }
+    .inp { width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.35); color: #fff; font-size: 14px; outline: none; }
     .inp:focus { border-color: #ff5722; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(90deg, #ff5722, #e91e63); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 4px; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(90deg, #ff2a6d, #ff7a00); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .btn:active { transform: scale(0.98); }
+    .link { text-align: center; font-size: 13px; color: #bbb; margin-top: 6px; }
+    .link span { color: #ff7a00; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div class="card active" id="s1">
-    <div class="logo-box">🎵</div>
-    <h2 style="color:#ff5722;">Deshi Tok</h2>
-    <p style="font-size:13px; color:#aaa;">असली अकाउंट बनाएं (Firebase Sign Up)</p>
-    <input type="text" id="nameInp" class="inp" placeholder="पूरा नाम (Full Name)">
-    <input type="email" id="emailInp" class="inp" placeholder="ईमेल ID (जैसे: name@gmail.com)">
-    <input type="password" id="passInp" class="inp" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
-    <button class="btn" id="regBtn">Sign Up करें 🚀</button>
-    <p style="font-size:12px; color:#aaa;">पहले से अकाउंट है? <span style="color:#ff5722; font-weight:bold; cursor:pointer;" onclick="show('s2')">Log In करें</span></p>
+    <div class="logo-box">DT</div>
+    <h2>Welcome Back</h2>
+    <p class="sub">Login to Deshi Tok & start creating</p>
+    <input type="email" id="logEmail" class="inp" placeholder="Enter Email Address">
+    <input type="password" id="logPass" class="inp" placeholder="Enter Password">
+    <button class="btn" id="logBtn">Login</button>
+    <div class="link">Don't have an account? <span onclick="show('s2')">Sign Up</span></div>
   </div>
 
   <div class="card" id="s2">
-    <div class="logo-box">🎵</div>
-    <h2 style="color:#ff5722;">Welcome Back!</h2>
-    <p style="font-size:13px; color:#aaa;">अपने Deshi Tok अकाउंट में लॉगिन करें</p>
-    <input type="email" id="logEmail" class="inp" placeholder="ईमेल ID">
-    <input type="password" id="logPass" class="inp" placeholder="पासवर्ड">
-    <button class="btn" id="logBtn">Log In करें</button>
-    <p style="font-size:12px; color:#aaa;">नया अकाउंट चाहिए? <span style="color:#ff5722; font-weight:bold; cursor:pointer;" onclick="show('s1')">Sign Up करें</span></p>
+    <div class="logo-box">DT</div>
+    <h2>Create Account</h2>
+    <p class="sub">Join Deshi Tok, upload videos & earn rewards</p>
+    <input type="text" id="regName" class="inp" placeholder="Full Name / Username">
+    <input type="email" id="regEmail" class="inp" placeholder="Email Address">
+    <input type="password" id="regPass" class="inp" placeholder="Password (min 6 characters)">
+    <button class="btn" id="regBtn">Sign Up</button>
+    <div class="link">Already have an account? <span onclick="show('s1')">Login</span></div>
   </div>
 
   <div class="card" id="s3">
-    <h2 style="color:#ff5722;">Create Profile</h2>
-    <p style="font-size:12px; color:#aaa;">आपका डेटा Firebase में सेव होगा</p>
-    <input type="text" id="userInp" class="inp" placeholder="Username (जैसे: @SanjitOfficial)">
-    <input type="text" id="bioInp" class="inp" placeholder="Bio (जैसे: Creator, Bihar)">
-    <button class="btn" id="saveProfBtn">Save & Enter App 🚀</button>
+    <div class="logo-box">✨</div>
+    <h2>Complete Your Profile</h2>
+    <p class="sub">Add a short bio so people can follow you</p>
+    <input type="text" id="userBio" class="inp" placeholder="Your Bio (e.g. Video Creator | Dancer)">
+    <button class="btn" id="saveProfBtn">Save & Enter App</button>
   </div>
 
-  <script>
-    function show(id) {
+    <script>
+    const base = "https://www.gstatic" + ".com/firebasejs/10.12.0/";
+    Promise.all([
+      import(base + "firebase-app.js"),
+      import(base + "firebase-auth.js"),
+      import(base + "firebase-firestore.js")
+    ]).then(([appMod, authMod, dbMod]) => {
+      const { initializeApp } = appMod;
+      const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } = authMod;
+      const { getFirestore, doc, setDoc } = dbMod;
+      
+
+    window.show = function(id) {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-    }
+    };
 
-      const sdk = ["https://www.", "gstatic.com", "/firebasejs/10.12.2/"].join("");
-    
-    Promise.all([
-      import(sdk + "firebase-app.js"),
-      import(sdk + "firebase-auth.js"),
-      import(sdk + "firebase-firestore.js")
-    ]).then(([appMod, authMod, dbMod]) => {
-      const firebaseConfig = {
-        apiKey: "AIzaSyA5gcOwh-NqC2U4oK7_wQIotwp9tPKY9UQ",
-                authDomain: "deshi-tok.firebaseapp.com",
-        
-        
-        
-        projectId: "deshi-tok",
-        storageBucket: "deshi-tok.firebasestorage.app",
-        messagingSenderId: "866543593396",
-        appId: "1:866543593396:web:b7a63164cfda3ee11934e1",
-        measurementId: "G-RJW9RRGPCW"
-      };
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5gcOwh-NqC2U4oK7_wQIotwp9tPKY9UQ",
+      authDomain: "deshi-tok" + ".firebaseapp.com",
+      projectId: "deshi-tok",
+      storageBucket: "deshi-tok.firebasestorage.app",
+      messagingSenderId: "866543593396",
+      appId: "1:866543593396:web:b7a63164cfda3ee11934e",
+      measurementId: "G-RJW9RRGPCW"
+    };
 
-      const app = appMod.initializeApp(firebaseConfig);
-      const auth = authMod.getAuth(app);
-      const db = dbMod.getFirestore(app);
-      let currentUID = "";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let currentUID = "";
+    let currentName = "";
 
-      document.getElementById('regBtn').onclick = async () => {
-        const name = document.getElementById('nameInp').value;
-        const email = document.getElementById('emailInp').value;
-        const pass = document.getElementById('passInp').value;
-        if (!name || !email || pass.length < 6) {
-          alert("कृपया नाम, सही ईमेल और कम से कम 6 अक्षरों का पासवर्ड डालें!");
-          return;
-        }
-        try {
-          const userCred = await authMod.createUserWithEmailAndPassword(auth, email, pass);
-          currentUID = userCred.user.uid;
-          document.getElementById('userInp').value = '@' + name.replace(/\s+/g, '');
-          show('s3');
-        } catch (err) {
-          alert("Error: " + err.message);
-        }
-      };
+    document.getElementById('regBtn').onclick = async () => {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+      if (!name || !email || pass.length < 6) {
+        alert("Please enter your name, valid email, and a password of at least 6 characters.");
+        return;
+      }
+      try {
+        const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+        currentUID = userCred.user.uid;
+        currentName = name;
+        window.show('s3');
+      } catch (err) {
+        alert("Sign Up Error: " + err.message);
+      }
+    };
 
-      document.getElementById('logBtn').onclick = async () => {
-        const email = document.getElementById('logEmail').value;
-        const pass = document.getElementById('logPass').value;
-        try {
-          await authMod.signInWithEmailAndPassword(auth, email, pass);
-          window.location.href = "index.html";
-        } catch (err) {
-          alert("लॉगिन नहीं हुआ: " + err.message);
-        }
-      };
+    document.getElementById('saveProfBtn').onclick = async () => {
+      const bio = document.getElementById('userBio').value.trim() || "Deshi Tok Creator";
+      try {
+        await setDoc(doc(db, "users", currentUID), {
+          uid: currentUID,
+          name: currentName,
+          bio: bio,
+          followers: 0,
+          following: 0,
+          wallet: 0,
+          createdAt: Date.now()
+        });
+        window.location.href = "index.html";
+      } catch (err) {
+        alert("Profile Error: " + err.message);
+      }
+    };
 
-      document.getElementById('saveProfBtn').onclick = async () => {
-        const username = document.getElementById('userInp').value || "@DeshiUser";
-        const bio = document.getElementById('bioInp').value || "Deshi Tok Creator";
-        try {
-          await dbMod.setDoc(dbMod.doc(db, "users", currentUID), {
-            username: username,
-            bio: bio,
-            wallet: 0,
-            createdAt: new Date().toISOString()
-          });
-          alert("🎉 बधाई हो! आपकी प्रोफ़ाइल Firebase डेटाबेस में हमेशा के लिए सेव हो गई!");
-          window.location.href = "index.html";
-        } catch (err) {
-          alert("डेटाबेस त्रुटि: " + err.message);
-        }
-      };
-    });
-  </script>
-</body>
-</html>
+    document.getElementById('logBtn').onclick = async () => {
+      const email = document.getElementById('logEmail').value.trim();
+      const pass = document.getElementById('logPass').value;
+      if (!email || !pass) {
+        alert("Please enter both email and password.");
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        window.location.href = "index.html";
+      } catch (err) {
+        alert("Login Failed: " + err.message);
+      
+     }
+   };
+ });
+</script>
+ </body>
+  
+
+       
+
+
+              
+
+
+          
+  
