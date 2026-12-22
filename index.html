@@ -137,7 +137,100 @@
     </div>
   </div>
 
-  <div class="nav">
+    <div class="nav">
+    <div class="nav-item active" onclick="closeScreens(); loadFeed();"><span>🏠</span>Home</div>
+    <div class="plus-btn" onclick="openUpload()">+</div>
+    <div class="nav-item" onclick="openProfile()"><span>👤</span>Profile</div>
+  </div>
+
+  <script>
+    const base = "https://www.gstatic" + ".com/firebasejs/10.12.0/";
+    let db, auth, storage, currentUser = null, userProfile = { name: "Creator", bio: "Deshi Tok User", wallet: 0, followers: 0 };
+    let selectedBlob = null, selectedType = "video", activePostId = null, camStream = null, mediaRecorder = null, recordedChunks = [], isRecording = false;
+
+    Promise.all([
+      import(base + "firebase-app.js"),
+      import(base + "firebase-auth.js"),
+      import(base + "firebase-firestore.js"),
+      import(base + "firebase-storage.js")
+    ]).then(([appMod, authMod, dbMod, stMod]) => {
+      const firebaseConfig = {
+        apiKey: "AIzaSyA5gcOwh-NqC2U4oK7_wQIotwp9tPKY9UQ",
+        authDomain: "deshi-tok" + ".firebaseapp.com",
+        projectId: "deshi-tok",
+        storageBucket: "deshi-tok.firebasestorage.app",
+        messagingSenderId: "866543593396",
+        appId: "1:866543593396:web:b7a63164cfda3ee11934e",
+        measurementId: "G-RJW9RRGPCW"
+      };
+
+      const app = appMod.initializeApp(firebaseConfig);
+      auth = authMod.getAuth(app);
+      db = dbMod.getFirestore(app);
+      storage = stMod.getStorage(app);
+      window.dbMod = dbMod;
+      window.authMod = authMod;
+      window.stMod = stMod;
+
+      authMod.onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+        currentUser = user;
+        const snap = await dbMod.getDoc(dbMod.doc(db, "users", user.uid));
+        if (snap.exists()) userProfile = snap.data();
+        window.loadFeed();
+      });
+    });
+
+    window.loadFeed = async function() {
+      const feed = document.getElementById('feedContainer');
+      feed.innerHTML = "<div style='text-align:center;padding-top:45vh;color:#aaa;'>Loading videos...</div>";
+      const q = window.dbMod.query(window.dbMod.collection(db, "posts"), window.dbMod.orderBy("createdAt", "desc"));
+      const snap = await window.dbMod.getDocs(q);
+      feed.innerHTML = "";
+
+      if (snap.empty) {
+        feed.innerHTML = "<div style='text-align:center;padding-top:42vh;color:#aaa;'><h3>No Videos Yet</h3><p>Tap + below to record or upload from gallery!</p></div>";
+        return;
+      }
+
+      snap.forEach(docSnap => {
+        const p = docSnap.data();
+        const id = docSnap.id;
+        window.dbMod.updateDoc(window.dbMod.doc(db, "posts", id), { views: (p.views || 0) + 1 });
+
+        const div = document.createElement('div');
+        div.className = "post";
+
+        const mediaEl = document.createElement(p.type === "video" ? "video" : "img");
+        mediaEl.src = p.media;
+        if (p.type === "video") {
+          mediaEl.loop = true;
+          mediaEl.autoplay = true;
+          mediaEl.muted = true;
+          mediaEl.playsInline = true;
+          mediaEl.onclick = () => { mediaEl.muted = !mediaEl.muted; };
+        }
+        div.appendChild(mediaEl);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = "actions";
+        actionsDiv.innerHTML = '<div class="act-btn" onclick="likePost(\'' + id + '\',' + (p.likes || 0) + ')"><div class="act-icon">❤️</div><span id="like-' + id + '">' + (p.likes || 0) + '</span></div>' +
+          '<div class="act-btn" onclick="openComments(\'' + id + '\')"><div class="act-icon">💬</div><span>' + ((p.comments || []).length) + '</span></div>' +
+          '<div class="act-btn" onclick="sharePost()"><div class="act-icon">↗️</div><span>Share</span></div>';
+        div.appendChild(actionsDiv);
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = "info";
+        infoDiv.innerHTML = '<h4>@' + (p.author || 'Creator') + '</h4><p>' + (p.caption || '') + '</p><div class="views-tag">👁️ ' + ((p.views || 0) + 1) + ' Views</div>';
+        div.appendChild(infoDiv);
+
+        feed.appendChild(div);
+      });
+    };
+
     window.openUpload = function() {
       window.closeScreens();
       selectedBlob = null;
