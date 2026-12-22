@@ -1,374 +1,107 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deshi Tok</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
-    body { background-color: #000; color: #fff; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
-    .top-bar { position: fixed; top: 0; width: 100%; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 100; background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent); }
-    .logo { font-size: 22px; font-weight: bold; color: #ff5722; }
-    .top-badges { display: flex; gap: 10px; align-items: center; }
-    .live-badge { background: #e91e63; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .wallet-badge { background: #ff6d00; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; }
-    .screen { display: none; width: 100%; height: calc(100dvh - 60px); position: relative; overflow-y: auto; }
-    .screen.active { display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    video { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1; }
-    
-    /* Center Play/Pause Icon on Tap */
-    .pause-overlay { position: absolute; z-index: 15; width: 70px; height: 70px; background: rgba(0,0,0,0.55); border-radius: 50%; display: none; justify-content: center; align-items: center; font-size: 30px; pointer-events: none; }
-
-    /* Create Screen Options */
-    .center-msg { z-index: 10; text-align: center; padding: 22px; background: rgba(20,20,20,0.92); border-radius: 16px; border: 1px solid #333; width: 88%; max-width: 360px; }
-    .cam-btn { width: 100%; margin-top: 12px; padding: 12px 18px; background: #ff5722; color: #fff; border: none; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; display: block; }
-    .gallery-btn { width: 100%; margin-top: 12px; padding: 12px 18px; background: #2196f3; color: #fff; border: none; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; display: block; }
-    .song-select-btn { width: 100%; margin-top: 12px; padding: 10px 18px; background: #9c27b0; color: #fff; border: none; border-radius: 25px; font-size: 13px; font-weight: bold; cursor: pointer; display: block; }
-
-    /* Camera & Recording Controls */
-    .cam-top-controls { position: absolute; top: 60px; left: 0; width: 100%; padding: 0 16px; display: none; justify-content: space-between; align-items: center; z-index: 30; }
-    .icon-circle { width: 40px; height: 40px; background: rgba(0,0,0,0.6); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; cursor: pointer; border: 1px solid rgba(255,255,255,0.3); }
-    .timer-badge { background: #e91e63; padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; }
-    .cam-bottom-controls { position: absolute; bottom: 25px; width: 100%; display: none; flex-direction: column; align-items: center; z-index: 30; }
-    .record-ring { width: 74px; height: 74px; border: 4px solid #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
-    .record-inner { width: 58px; height: 58px; background: #ff1744; border-radius: 50%; transition: all 0.2s; }
-    .record-inner.recording { width: 30px; height: 30px; border-radius: 6px; }
-
-    /* Upload Panel */
-    .upload-panel { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(15,15,15,0.95); padding: 16px; z-index: 40; display: none; flex-direction: column; gap: 10px; border-top-left-radius: 16px; border-top-right-radius: 16px; border-top: 1px solid #333; }
-    .caption-input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #222; color: #fff; font-size: 14px; }
-    .upload-btns { display: flex; gap: 10px; }
-    .btn-post { flex: 1; padding: 12px; background: #ff5722; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .btn-discard { padding: 12px 16px; background: #333; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; }
-
-    /* Song Modal Popup */
-    .song-modal { position: fixed; bottom: 60px; left: 0; width: 100%; background: #181818; border-top: 2px solid #ff5722; border-top-left-radius: 18px; border-top-right-radius: 18px; padding: 16px; z-index: 500; display: none; flex-direction: column; gap: 10px; max-height: 65dvh; overflow-y: auto; }
-    .song-item { display: flex; justify-content: space-between; align-items: center; background: #252525; padding: 12px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; }
-
-    /* Home Actions & Info */
-    .right-actions { position: absolute; right: 12px; bottom: 30px; display: flex; flex-direction: column; gap: 18px; z-index: 20; align-items: center; }
-    .action-btn { text-align: center; font-size: 12px; cursor: pointer; }
-    .action-icon { width: 42px; height: 42px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; margin-bottom: 4px; }
-    .video-info { position: absolute; left: 14px; bottom: 20px; right: 70px; z-index: 20; }
-    .username { color: #ff7043; font-weight: bold; font-size: 16px; margin-bottom: 5px; }
-    .caption { font-size: 13px; margin-bottom: 8px; line-height: 1.4; }
-    .song-bar { background: rgba(255, 109, 0, 0.9); padding: 6px 12px; border-radius: 15px; font-size: 12px; display: inline-block; cursor: pointer; }
-    
-    .page-box { padding: 70px 20px 20px; width: 100%; height: 100%; text-align: center; }
-    .search-input { width: 100%; padding: 12px; border-radius: 25px; border: none; background: #222; color: #fff; font-size: 15px; margin-bottom: 20px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background-color: #111; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; color: #aaa; font-size: 11px; cursor: pointer; }
-    .nav-item.active { color: #ff5722; font-weight: bold; }
-    .nav-icon { font-size: 20px; margin-bottom: 2px; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { background: #000; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top { position: fixed; top: 0; width: 100%; padding: 14px; display: flex; justify-content: space-between; background: #000; border-bottom: 1px solid #222; z-index: 10; }
+    .logo { font-size: 20px; font-weight: 800; color: #ff5722; }
+    .wallet { background: #222; border: 1px solid #ff9800; color: #ff9800; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+    .scr { display: none; flex: 1; padding: 68px 14px 76px; overflow-y: auto; flex-direction: column; }
+    .scr.act { display: flex; }
+    .card { background: #141414; border: 1px solid #262626; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .usr { color: #ff5722; font-weight: bold; margin-bottom: 6px; }
+    .inp { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #333; background: #141414; color: #fff; }
+    .btn { width: 100%; padding: 13px; border-radius: 10px; border: none; background: #ff5722; color: #fff; font-weight: bold; cursor: pointer; }
+    .nav { position: fixed; bottom: 0; width: 100%; height: 60px; background: #0a0a0a; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; }
+    .nav button { background: none; border: none; color: #888; font-size: 13px; cursor: pointer; }
+    .nav button.act { color: #ff5722; font-weight: bold; }
   </style>
 </head>
 <body>
-  <audio id="bgMusic" loop></audio>
+  <div class="top"><div class="logo">Deshi Tok</div><div class="wallet" id="wDisp">₹0</div></div>
 
-  <div class="top-bar">
-    <div class="logo">Deshi Tok</div>
-    <div class="top-badges">
-      <div class="live-badge" onclick="switchTab('live', document.getElementById('nav-live'))">● LIVE</div>
-      <div class="wallet-badge" id="wallet">₹ 0.00</div>
+  <div id="home" class="scr act"><div id="feed">Loading Firestore...</div></div>
+
+  <div id="post" class="scr">
+    <h3 style="margin-bottom:12px;">New Post</h3>
+    <input id="cap" class="inp" placeholder="Write caption...">
+    <input id="vurl" class="inp" placeholder="Video MP4 URL (optional)">
+    <button id="pub" class="btn">Publish to Firestore</button>
+  </div>
+
+  <div id="prof" class="scr">
+    <div class="card" style="text-align:center;">
+      <h2 id="pName">@user</h2>
+      <p id="pBio" style="color:#aaa;margin:8px 0;">...</p>
+      <p style="margin-bottom:14px;">Wallet: <strong id="pWal" style="color:#ff9800;">₹0</strong></p>
+      <button id="out" class="btn" style="background:#333;">Log Out</button>
     </div>
   </div>
 
-  <!-- 1. HOME SCREEN -->
-  <div id="home" class="screen active">
-    <video id="bgVideo" onclick="togglePlayPause()" loop playsinline muted src="https://mixkit.co" autoplay></video>
-    <div class="pause-overlay" id="pauseIcon">▶️</div>
-
-    <div class="right-actions">
-      <div class="action-btn" onclick="likeVideo()"><div class="action-icon" id="likeIcon">🤍</div><span id="likeCount">24</span></div>
-      <div class="action-btn" onclick="alert('कमेंट सेक्शन जल्द आ रहा है!')"><div class="action-icon">💬</div><span>1</span></div>
-      <div class="action-btn" onclick="alert('लिंक कॉपी हो गया!')"><div class="action-icon">✈️</div><span>Share</span></div>
-      <div class="action-btn" onclick="earnMoney()"><div class="action-icon" style="color:#ffd600;">⚡</div><span>+1K</span></div>
-    </div>
-    <div class="video-info">
-      <div class="username">@SanjitOfficial</div>
-      <div class="caption" id="homeCaption">प्रति 1,000 व्यूज पर ₹50 कमाएं 🔥 गाना बदलने के लिए नीचे टैप करें!</div>
-      <div class="song-bar" id="homeSongLabel" onclick="openSongPicker()">🎵 गाना चुनें / चलाएं (Tap Music)</div>
-    </div>
-  </div>
-
-  <!-- 2. SEARCH SCREEN -->
-  <div id="search" class="screen">
-    <div class="page-box">
-      <input type="text" class="search-input" placeholder="वीडियो, गाने या क्रिएटर खोजें...">
-      <h3 style="color:#ff5722; margin-bottom:10px;">🔥 ट्रेंडिंग हैशटैग</h3>
-      <p style="color:#ccc; line-height:2;">#DeshiTok #BiharViral #BhojpuriDance #DeshiComedy #EarnMoney</p>
-    </div>
-  </div>
-
-  <!-- 3. CREATE SCREEN -->
-  <div id="create" class="screen">
-    <video id="cameraFeed" autoplay playsinline muted></video>
-    <video id="recordedPreview" onclick="togglePreviewPlay()" loop playsinline style="display:none; z-index:25;"></video>
-    <input type="file" id="galleryInput" accept="video/*" style="display:none;" onchange="handleGalleryVideo(event)">
-
-    <div class="center-msg" id="camOverlay">
-      <h3 style="color:#ff5722; margin-bottom:6px;">नया वीडियो बनाएं या अपलोड करें</h3>
-      <p style="font-size:12px; color:#bbb; margin-bottom:10px;">कैमरे से रिकॉर्ड करें या गैलरी से चुनें</p>
-      <button class="cam-btn" onclick="startCamera()">📷 कैमरे से रिकॉर्ड करें</button>
-      <button class="gallery-btn" onclick="document.getElementById('galleryInput').click()">📁 गैलरी से वीडियो चुनें</button>
-      <button class="song-select-btn" onclick="openSongPicker()">🎵 गाना चुनें (Add Music)</button>
-    </div>
-
-    <div class="cam-top-controls" id="camTopBar">
-      <div class="icon-circle" onclick="stopCamera()">❌</div>
-      <div class="timer-badge" id="recTimer">00:00</div>
-      <div class="icon-circle" onclick="flipCamera()">🔄</div>
-    </div>
-
-    <div class="cam-bottom-controls" id="camBottomBar">
-      <p style="font-size:12px; margin-bottom:8px; text-shadow:0 1px 3px #000;" id="recHint">रिकॉर्ड करने के लिए दबाएं</p>
-      <div class="record-ring" onclick="toggleRecording()"><div class="record-inner" id="recDot"></div></div>
-    </div>
-
-    <div class="upload-panel" id="uploadPanel">
-      <h4 style="color:#ff5722;">वीडियो पोस्ट करने के लिए तैयार है!</h4>
-      <button class="song-select-btn" style="margin-top:0;" onclick="openSongPicker()">🎵 गाना बदलें: <span id="selectedSongText">कोई गाना नहीं चुना</span></button>
-      <input type="text" id="videoCaptionInput" class="caption-input" placeholder="वीडियो के बारे में कुछ लिखें (#DeshiTok)...">
-      <div class="upload-btns">
-        <button class="btn-discard" onclick="discardVideo()">🗑️ हटाएं</button>
-        <button class="btn-post" onclick="postVideoToHome()">🚀 Post / Upload करें</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. LIVE SCREEN -->
-  <div id="live" class="screen">
-    <div class="page-box">
-      <h2 style="color:#e91e63;">🔴 Deshi Tok Live</h2>
-      <p style="margin-top:15px; color:#ccc;">अभी लाइव स्ट्रीमिंग शुरू करने के लिए नीचे बटन दबाएं।</p>
-      <button class="cam-btn" style="background:#e91e63; margin-top:20px;" onclick="switchTab('create', document.getElementById('nav-create')); startCamera();">लाइव जाएं (Go Live)</button>
-    </div>
-  </div>
-
-  <!-- 5. PROFILE SCREEN -->
-  <div id="profile" class="screen">
-    <div class="page-box">
-      <div style="width:80px; height:80px; background:#ff5722; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:32px;">👤</div>
-      <h3>@SanjitOfficial</h3>
-      <p style="color:#aaa; font-size:13px; margin-top:5px;">0 Following · 150 Followers · <span id="profLikes">24</span> Likes</p>
-      <button class="cam-btn" style="margin-top:20px;" onclick="alert('प्रोफ़ाइल एडिट फीचर जल्द ही जुड़ेगा!')">Edit Profile</button>
-    </div>
-  </div>
-
-  <!-- SONG SELECTION POPUP -->
-  <div class="song-modal" id="songModal">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h4 style="color:#ff5722;">🎵 अपना पसंदीदा गाना चुनें</h4>
-      <span onclick="closeSongPicker()" style="cursor:pointer; font-size:18px;">✖️</span>
-    </div>
-    
-    <input type="file" id="phoneMusicInput" accept="audio/*" style="display:none;" onchange="handlePhoneSong(event)">
-    <div class="song-item" style="background:#9c27b0;" onclick="document.getElementById('phoneMusicInput').click()">
-      <span>📱 अपने फोन की गैलरी से गाना चुनें</span><span>📂</span>
-    </div>
-
-    <div class="song-item" onclick="selectSong('Bhojpuri Hit Beat - DJ Remix', 'https://soundhelix.com')">
-      <span>🔥 Bhojpuri Hit Beat - DJ Remix</span><span>▶️</span>
-    </div>
-    <div class="song-item" onclick="selectSong('Deshi Dance Mix - Viral Track', 'https://soundhelix.com')">
-      <span>💃 Deshi Dance Mix - Viral Track</span><span>▶️</span>
-    </div>
-    <div class="song-item" onclick="selectSong('Romantic Hindi Love Tune', 'https://soundhelix.com')">
-      <span>❤️ Romantic Hindi Love Tune</span><span>▶️</span>
-    </div>
-    <div class="song-item" onclick="stopSong()" style="background:#441111;">
-      <span>🔇 गाना बंद करें (Mute Music)</span><span>⏹️</span>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAVIGATION -->
-  <div class="bottom-nav">
-    <div class="nav-item active" id="nav-home" onclick="switchTab('home', this)"><div class="nav-icon">🏠</div><span>Home</span></div>
-    <div class="nav-item" id="nav-search" onclick="switchTab('search', this)"><div class="nav-icon">🔍</div><span>Search</span></div>
-    <div class="nav-item" id="nav-create" onclick="switchTab('create', this)"><div class="nav-icon">➕</div><span>Create</span></div>
-    <div class="nav-item" id="nav-live" onclick="switchTab('live', this)"><div class="nav-icon">📡</div><span>Live</span></div>
-    <div class="nav-item" id="nav-profile" onclick="switchTab('profile', this)"><div class="nav-icon">👤</div><span>Profile</span></div>
+  <div class="nav">
+    <button class="act" onclick="go('home',this)">🏠 Home</button>
+    <button onclick="go('post',this)">➕ Post</button>
+    <button onclick="go('prof',this)">👤 Profile</button>
   </div>
 
   <script>
-    let likes = 24, liked = false, money = 0;
-    let currentStream = null, facingMode = "user", mediaRecorder = null, recordedChunks = [], isRecording = false, timerInterval = null, seconds = 0, recordedVideoURL = null;
+    window.go = (id, b) => {
+      document.querySelectorAll('.scr').forEach(s => s.classList.remove('act'));
+      document.getElementById(id).classList.add('act');
+      document.querySelectorAll('.nav button').forEach(x => x.classList.remove('act'));
+      b.classList.add('act');
+    };
 
-    function togglePlayPause() {
-      const vid = document.getElementById('bgVideo');
-      const music = document.getElementById('bgMusic');
-      const icon = document.getElementById('pauseIcon');
-      if (vid.paused) {
-        vid.play();
-        if (music.src) music.play();
-        icon.style.display = 'none';
-      } else {
-        vid.pause();
-        if (music.src) music.pause();
-        icon.style.display = 'flex';
-      }
-    }
-
-    function togglePreviewPlay() {
-      const prev = document.getElementById('recordedPreview');
-      if (prev.paused) prev.play(); else prev.pause();
-    }
-
-    function switchTab(screenId, element) {
-      if (screenId !== 'create') stopCamera();
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
-      if(element) element.classList.add('active');
-    }
-
-    function likeVideo() {
-      liked = !liked;
-      likes = liked ? likes + 1 : likes - 1;
-      document.getElementById('likeIcon').innerText = liked ? '❤️' : '🤍';
-      document.getElementById('likeCount').innerText = likes;
-      document.getElementById('profLikes').innerText = likes;
-    }
-
-    function earnMoney() {
-      money += 50;
-      document.getElementById('wallet').innerText = '₹ ' + money.toFixed(2);
-      alert('बधाई हो! 1,000 व्यूज पूरे होने पर ₹50 जुड़ गए।');
-    }
-
-    function openSongPicker() { document.getElementById('songModal').style.display = 'flex'; }
-    function closeSongPicker() { document.getElementById('songModal').style.display = 'none'; }
-
-    function selectSong(name, url) {
-      const music = document.getElementById('bgMusic');
-      music.src = url;
-      music.play().catch(() => alert('गाना चलाने के लिए वीडियो पर एक बार टैप करें!'));
-      document.getElementById('homeSongLabel').innerText = '🎵 ' + name;
-      document.getElementById('selectedSongText').innerText = name;
-      closeSongPicker();
-    }
-
-    function handlePhoneSong(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const songURL = URL.createObjectURL(file);
-      selectSong(file.name.substring(0, 22), songURL);
-    }
-
-    function stopSong() {
-      const music = document.getElementById('bgMusic');
-      music.pause();
-      music.removeAttribute('src');
-      document.getElementById('homeSongLabel').innerText = '🔇 गाना बंद है (Tap to Play)';
-      document.getElementById('selectedSongText').innerText = 'कोई गाना नहीं चुना';
-      closeSongPicker();
-    }
-
-    function handleGalleryVideo(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      recordedVideoURL = URL.createObjectURL(file);
-      const preview = document.getElementById('recordedPreview');
-      preview.src = recordedVideoURL;
-      preview.style.display = 'block';
-      preview.play();
-      document.getElementById('camOverlay').style.display = 'none';
-      document.getElementById('camTopBar').style.display = 'flex';
-      document.getElementById('uploadPanel').style.display = 'flex';
-    }
-
-    async function startCamera() {
+    (async () => {
       try {
-        if (currentStream) currentStream.getTracks().forEach(track => track.stop());
-        currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingMode }, audio: true });
-        document.getElementById('cameraFeed').srcObject = currentStream;
-        document.getElementById('camOverlay').style.display = 'none';
-        document.getElementById('camTopBar').style.display = 'flex';
-        document.getElementById('camBottomBar').style.display = 'flex';
-      } catch (err) {
-        alert('कैमरा नहीं खुल पाया! कृपया Chrome में Camera Permission Allow करें।');
-      }
-    }
+        const txt = await (await fetch('login.html')).text();
+        const m = txt.match(/const\s+firebaseConfig\s*=\s*(\{[\s\S]*?\});/);
+        const cfg = (new Function("return " + m[1]))();const u = ["https://www.", "gstatic.com", "/firebasejs/10.7.1/"].join("");
+        const u = ["https://www.", "gstatic.com", "/firebasejs/10.7.1/"].join("");
+        
+        const [A, B, C] = await Promise.all([import(u+"firebase-app.js"), import(u+"firebase-auth.js"), import(u+"firebase-firestore.js")]);
+        const app = A.initializeApp(cfg), auth = B.getAuth(app), db = C.getFirestore(app);
+        let me = { username: "User", bio: "", wallet: 0 };
 
-    function stopCamera() {
-      if (isRecording) stopRecording();
-      if (currentStream) { currentStream.getTracks().forEach(track => track.stop()); currentStream = null; }
-      document.getElementById('cameraFeed').srcObject = null;
-      document.getElementById('camTopBar').style.display = 'none';
-      document.getElementById('camBottomBar').style.display = 'none';
-      document.getElementById('uploadPanel').style.display = 'none';
-      document.getElementById('recordedPreview').style.display = 'none';
-      document.getElementById('camOverlay').style.display = 'block';
-    }
+        B.onAuthStateChanged(auth, async (user) => {
+          if (!user) return location.href = "login.html";
+          const s = await C.getDoc(C.doc(db, "users", user.uid));
+          if (s.exists()) {
+            me = s.data();
+            pName.innerText = "@" + (me.username || "user");
+            pBio.innerText = me.bio || "";
+            pWal.innerText = wDisp.innerText = "₹" + (me.wallet || 0);
+          }
+          load();
+        });
 
-    function flipCamera() {
-      facingMode = (facingMode === "user") ? "environment" : "user";
-      startCamera();
-    }
+        async function load() {
+          const snap = await C.getDocs(C.collection(db, "videos"));
+          let html = "";
+          snap.forEach(d => {
+            const p = d.data();
+            html += `<div class="card"><div class="usr">@${p.username}</div><p style="margin-bottom:8px;">${p.caption}</p>${p.videoUrl ? `<video src="${p.videoUrl}" controls style="width:100%;border-radius:8px;margin-bottom:8px;"></video>` : ""}<button onclick="lk('${d.id}',${p.likes||0})" style="background:#222;color:#fff;border:none;padding:6px 12px;border-radius:8px;">❤️ ${p.likes||0}</button></div>`;
+          });
+          feed.innerHTML = html || "<p style='color:#888;'>No posts yet. Tap Post below!</p>";
+        }
 
-    function toggleRecording() { if (!isRecording) startRecording(); else stopRecording(); }
+        pub.onclick = async () => {
+          if (!cap.value.trim()) return alert("Enter caption!");
+          await C.addDoc(C.collection(db, "videos"), { userId: auth.currentUser.uid, username: me.username || "creator", caption: cap.value.trim(), videoUrl: vurl.value.trim(), likes: 0 });
+          alert("Saved to Firestore!");
+          cap.value = vurl.value = "";
+          go('home', document.querySelector('.nav button'));
+          load();
+        };
 
-    function startRecording() {
-      recordedChunks = [];
-      mediaRecorder = new MediaRecorder(currentStream);
-      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        recordedVideoURL = URL.createObjectURL(blob);
-        const preview = document.getElementById('recordedPreview');
-        preview.src = recordedVideoURL;
-        preview.style.display = 'block';
-        preview.play();
-        document.getElementById('camBottomBar').style.display = 'none';
-        document.getElementById('uploadPanel').style.display = 'flex';
-      };
-      mediaRecorder.start();
-      isRecording = true;
-      document.getElementById('recDot').classList.add('recording');
-      document.getElementById('recHint').innerText = 'रोकने के लिए दबाएं';
-      seconds = 0;
-      document.getElementById('recTimer').style.display = 'block';
-      timerInterval = setInterval(() => {
-        seconds++;
-        let mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-        let secs = String(seconds % 60).padStart(2, '0');
-        document.getElementById('recTimer').innerText = `${mins}:${secs}`;
-      }, 1000);
-    }
-
-    function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-      isRecording = false;
-      clearInterval(timerInterval);
-      document.getElementById('recDot').classList.remove('recording');
-      document.getElementById('recHint').innerText = 'रिकॉर्ड करने के लिए दबाएं';
-      document.getElementById('recTimer').style.display = 'none';
-    }
-
-    function discardVideo() {
-      document.getElementById('recordedPreview').style.display = 'none';
-      document.getElementById('uploadPanel').style.display = 'none';
-      if (currentStream) {
-        document.getElementById('camBottomBar').style.display = 'flex';
-      } else {
-        document.getElementById('camTopBar').style.display = 'none';
-        document.getElementById('camOverlay').style.display = 'block';
-      }
-    }
-
-    function postVideoToHome() {
-      const cap = document.getElementById('videoCaptionInput').value || 'मेरा नया Deshi Tok वीडियो! 🔥';
-      const homeVid = document.getElementById('bgVideo');
-      homeVid.src = recordedVideoURL;
-      homeVid.muted = document.getElementById('bgMusic').src ? true : false;
-      homeVid.play();
-      document.getElementById('pauseIcon').style.display = 'none';
-      document.getElementById('homeCaption').innerText = cap;
-      document.getElementById('videoCaptionInput').value = '';
-      stopCamera();
-      switchTab('home', document.getElementById('nav-home'));
-      alert('🎉 बधाई हो! आपका वीडियो Home स्क्रीन पर पोस्ट हो गया है!');
-    }
+        window.lk = async (id, n) => { await C.updateDoc(C.doc(db, "videos", id), { likes: n + 1 }); load(); };
+        out.onclick = async () => { await B.signOut(auth); location.href = "login.html"; };
+      } catch (e) { feed.innerHTML = "<p style='color:#ff5722;'>Error: " + e.message + "</p>"; }
+    })();
   </script>
 </body>
 </html>
