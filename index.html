@@ -6,66 +6,192 @@
   <title>Deshi Tok</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { background: #000; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    .top { position: fixed; top: 0; width: 100%; padding: 14px; display: flex; justify-content: space-between; background: #000; border-bottom: 1px solid #222; z-index: 10; }
+    body { background: #000; color: #fff; height: 100vh; overflow: hidden; }
+    .top { position: fixed; top: 0; width: 100%; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent); z-index: 20; }
     .logo { font-size: 20px; font-weight: 800; color: #ff5722; }
-    .wallet { background: #222; border: 1px solid #ff9800; color: #ff9800; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
-    .scr { display: none; flex: 1; padding: 68px 14px 76px; overflow-y: auto; flex-direction: column; }
-    .scr.act { display: flex; }
-    .card { background: #141414; border: 1px solid #262626; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .usr { color: #ff5722; font-weight: bold; margin-bottom: 6px; }
+    .badges { display: flex; gap: 8px; }
+    .pill { padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; border: none; color: #fff; cursor: pointer; }
+    .live-b { background: #e91e63; }
+    .wal-b { background: #1c1c1c; border: 1px solid #ff9800; color: #ff9800; }
+    .scr { display: none; height: 100vh; width: 100%; overflow-y: auto; padding-bottom: 65px; }
+    .scr.act { display: block; }
+    #home { scroll-snap-type: y mandatory; padding-bottom: 0; }
+    .v-slide { position: relative; height: 100vh; width: 100%; scroll-snap-align: start; background: #0a0a0a; display: flex; align-items: center; justify-content: center; }
+    .v-media { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    .pause-icon { position: absolute; font-size: 54px; background: rgba(0,0,0,0.5); padding: 14px 22px; border-radius: 50%; pointer-events: none; display: none; }
+    .v-info { position: absolute; bottom: 75px; left: 14px; right: 75px; text-shadow: 0 1px 4px #000; pointer-events: none; }
+    .v-acts { position: absolute; bottom: 75px; right: 12px; display: flex; flex-direction: column; gap: 16px; align-items: center; z-index: 15; }
+    .v-btn { background: rgba(0,0,0,0.55); border: none; color: #fff; width: 46px; height: 46px; border-radius: 50%; font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .v-cnt { font-size: 11px; margin-top: 2px; font-weight: bold; }
+    .pad { padding: 65px 14px 80px; }
     .inp { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #333; background: #141414; color: #fff; }
-    .btn { width: 100%; padding: 13px; border-radius: 10px; border: none; background: #ff5722; color: #fff; font-weight: bold; cursor: pointer; }
-    .nav { position: fixed; bottom: 0; width: 100%; height: 60px; background: #0a0a0a; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; }
-    .nav button { background: none; border: none; color: #888; font-size: 13px; cursor: pointer; }
+    .btn { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #ff5722; color: #fff; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
+    .cam-box { position: relative; width: 100%; height: 340px; background: #111; border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+    #camVid, #snapImg { width: 100%; height: 100%; object-fit: cover; }
+    #snapImg { display: none; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .f-chip { padding: 6px 12px; border-radius: 16px; background: #222; color: #fff; border: 1px solid #444; font-size: 12px; white-space: nowrap; cursor: pointer; }
+    .f-chip.sel { background: #ff5722; border-color: #ff5722; }
+    .nav { position: fixed; bottom: 0; width: 100%; height: 60px; background: #0a0a0a; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; z-index: 20; }
+    .nav button { background: none; border: none; color: #888; font-size: 11px; cursor: pointer; }
     .nav button.act { color: #ff5722; font-weight: bold; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 30; padding: 60px 16px; overflow-y: auto; }
   </style>
 </head>
 <body>
-  <div class="top"><div class="logo">Deshi Tok</div><div class="wallet" id="wDisp">₹0</div></div>
-
-  <div id="home" class="scr act"><div id="feed">Loading Firestore...</div></div>
-
-  <div id="post" class="scr">
-    <h3 style="margin-bottom:12px;">New Post</h3>
-    <input id="cap" class="inp" placeholder="Write caption...">
-    <input id="vurl" class="inp" placeholder="Video MP4 URL (optional)">
-    <button id="pub" class="btn">Publish to Firestore</button>
+  <div class="top">
+    <div class="logo">Deshi Tok</div>
+    <div class="badges">
+      <button class="pill live-b" onclick="go('live',this)">• LIVE</button>
+      <div class="pill wal-b" id="wDisp">₹0</div>
+    </div>
   </div>
 
-  <div id="prof" class="scr">
-    <div class="card" style="text-align:center;">
+  <!-- Home Reel Feed -->
+  <div id="home" class="scr act"><div id="feed" style="padding:80px 20px;">Loading Firestore...</div></div>
+
+  <!-- Search -->
+  <div id="srch" class="scr pad">
+    <h3 style="margin-bottom:10px;">Search Creators & Posts</h3>
+    <input id="qInp" class="inp" placeholder="Type name or caption..." onkeyup="doSearch()">
+    <div id="sRes"></div>
+  </div>
+
+  <!-- Camera & Upload -->
+  <div id="post" class="scr pad">
+    <h3 style="margin-bottom:10px;">Camera, Filters & Songs</h3>
+    <div class="cam-box">
+      <video id="camVid" autoplay playsinline muted></video>
+      <img id="snapImg" alt="Captured">
+    </div>
+    <div class="filters" id="filterBar"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn" style="background:#2196f3;" onclick="startCam()">📷 Start Camera</button>
+      <button class="btn" style="background:#4caf50;" onclick="takePhoto()">📸 Click Photo</button>
+    </div>
+    <select id="songSel" class="inp">
+      <option value="No Song">🎵 Select Hindi / Bhojpuri Song</option>
+      <option value="Bhojpuri Hit - Lollipop Lagelu">🎵 Bhojpuri - Lollipop Lagelu</option>
+      <option value="Bhojpuri Romantic - Ratiya Kahan Bitawala">🎵 Bhojpuri - Ratiya Kahan Bitawala</option>
+      <option value="Hindi Viral - Kesariya Tera">🎵 Hindi - Kesariya Tera</option>
+      <option value="Hindi Beats - Apna Bana Le">🎵 Hindi - Apna Bana Le</option>
+    </select>
+    <input id="cap" class="inp" placeholder="Write caption...">
+    <input id="vurl" class="inp" placeholder="Or paste Video MP4 URL (optional)">
+    <button id="pub" class="btn">🚀 Publish to Firestore</button>
+  </div>
+
+  <!-- Live Screen -->
+  <div id="live" class="scr pad">
+    <h3 style="margin-bottom:10px;color:#e91e63;">• Go Live (Preview)</h3>
+    <div class="cam-box"><video id="liveVid" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video></div>
+    <button class="btn live-b" onclick="startLive()">Start Live Camera</button>
+    <p style="color:#aaa;font-size:13px;">Earn gifts and ₹50 per 1,000 views as viewers join!</p>
+  </div>
+
+  <!-- Profile -->
+  <div id="prof" class="scr pad">
+    <div style="background:#141414;padding:18px;border-radius:14px;text-align:center;">
       <h2 id="pName">@user</h2>
       <p id="pBio" style="color:#aaa;margin:8px 0;">...</p>
-      <p style="margin-bottom:14px;">Wallet: <strong id="pWal" style="color:#ff9800;">₹0</strong></p>
+      <div style="background:#1f1f1f;padding:12px;border-radius:10px;margin:12px 0;">
+        <p style="font-size:13px;color:#aaa;">Rate: ₹50 per 1,000 Views</p>
+        <h3 style="color:#ff9800;margin-top:4px;">Balance: <span id="pWal">₹0</span></h3>
+      </div>
       <button id="out" class="btn" style="background:#333;">Log Out</button>
     </div>
   </div>
 
-  <div class="nav">
-    <button class="act" onclick="go('home',this)">🏠 Home</button>
-    <button onclick="go('post',this)">➕ Post</button>
-    <button onclick="go('prof',this)">👤 Profile</button>
+  <!-- Comments Modal -->
+  <div id="cModal" class="modal">
+    <div style="background:#141414;padding:16px;border-radius:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <h3>Comments</h3>
+        <button onclick="cModal.style.display='none'" style="background:none;border:none;color:#fff;font-size:18px;">✕</button>
+      </div>
+      <div id="cList" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"></div>
+      <input id="cInp" class="inp" placeholder="Write a comment...">
+      <button id="cSend" class="btn">Post Comment</button>
+    </div>
   </div>
 
+  <div class="nav">
+    <button class="act" onclick="go('home',this)">🏠<br>Home</button>
+    <button onclick="go('srch',this)">🔍<br>Search</button>
+    <button onclick="go('post',this)">➕<br>Create</button>
+    <button onclick="go('live',this)">📡<br>Live</button>
+    <button onclick="go('prof',this)">👤<br>Profile</button>
+  </div>
+
+  <canvas id="cvs" style="display:none;"></canvas>
+
   <script>
+    const FILTERS = [
+      ["Normal","none"],["Warm","sepia(0.4) saturate(1.5)"],["Cool","hue-rotate(180deg)"],["B&W","grayscale(1)"],
+      ["Vintage","sepia(0.8)"],["Vivid","saturate(2.2)"],["Bright","brightness(1.3)"],["Dark","brightness(0.7)"],
+      ["Contrast","contrast(1.6)"],["Invert","invert(0.9)"],["Pink","hue-rotate(300deg) saturate(1.8)"],
+      ["Green","hue-rotate(90deg)"],["Blue","hue-rotate(210deg)"],["Gold","sepia(0.6) brightness(1.2)"],
+      ["Drama","contrast(1.8) grayscale(0.4)"],["Soft","blur(1px) brightness(1.1)"],["Retro","sepia(0.5) contrast(1.3)"],
+      ["Neon","saturate(3) hue-rotate(45deg)"],["Fade","opacity(0.8) contrast(0.9)"],["Cinema","contrast(1.4) saturate(1.3)"]
+    ];
+    let curFilter = "none", capturedData = "";
+
+    filterBar.innerHTML = FILTERS.map((f,i) => `<button class="f-chip ${i===0?'sel':''}" onclick="setF('${f[1]}',this)">${f[0]}</button>`).join("");
+    window.setF = (f, b) => {
+      curFilter = f;
+      camVid.style.filter = snapImg.style.filter = f;
+      document.querySelectorAll('.f-chip').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+    };
+
+    window.startCam = async () => {
+      snapImg.style.display = "none";
+      camVid.style.display = "block";
+      capturedData = "";
+      const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      camVid.srcObject = s;
+    };
+
+    window.takePhoto = () => {
+      if (!camVid.srcObject) return alert("Start Camera first!");
+      cvs.width = 360; cvs.height = 480;
+      const ctx = cvs.getContext('2d');
+      ctx.filter = curFilter;
+      ctx.drawImage(camVid, 0, 0, cvs.width, cvs.height);
+      capturedData = cvs.toDataURL("image/jpeg", 0.6);
+      snapImg.src = capturedData;
+      camVid.style.display = "none";
+      snapImg.style.display = "block";
+    };
+
+    window.startLive = async () => {
+      const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      liveVid.srcObject = s;
+    };
+
     window.go = (id, b) => {
       document.querySelectorAll('.scr').forEach(s => s.classList.remove('act'));
       document.getElementById(id).classList.add('act');
       document.querySelectorAll('.nav button').forEach(x => x.classList.remove('act'));
-      b.classList.add('act');
+      if (b && b.parentElement.classList.contains('nav')) b.classList.add('act');
+    };
+
+    window.togglePlay = (el) => {
+      const v = el.querySelector('video'), ic = el.querySelector('.pause-icon');
+      if (!v) return;
+      if (v.paused) { v.play(); ic.style.display = "none"; }
+      else { v.pause(); ic.style.display = "block"; }
     };
 
     (async () => {
       try {
         const txt = await (await fetch('login.html')).text();
         const m = txt.match(/const\s+firebaseConfig\s*=\s*(\{[\s\S]*?\});/);
-        const cfg = (new Function("return " + m[1]))();const u = ["https://www.", "gstatic.com", "/firebasejs/10.7.1/"].join("");
+        const cfg = (new Function("return " + m[1]))();
         const u = ["https://www.", "gstatic.com", "/firebasejs/10.7.1/"].join("");
-        
         const [A, B, C] = await Promise.all([import(u+"firebase-app.js"), import(u+"firebase-auth.js"), import(u+"firebase-firestore.js")]);
         const app = A.initializeApp(cfg), auth = B.getAuth(app), db = C.getFirestore(app);
-        let me = { username: "User", bio: "", wallet: 0 };
+        let me = { username: "User", bio: "", wallet: 0 }, posts = [], activePostId = "";
 
         B.onAuthStateChanged(auth, async (user) => {
           if (!user) return location.href = "login.html";
@@ -74,33 +200,99 @@
             me = s.data();
             pName.innerText = "@" + (me.username || "user");
             pBio.innerText = me.bio || "";
-            pWal.innerText = wDisp.innerText = "₹" + (me.wallet || 0);
+            pWal.innerText = wDisp.innerText = "₹" + Number(me.wallet || 0).toFixed(2);
           }
           load();
         });
 
         async function load() {
           const snap = await C.getDocs(C.collection(db, "videos"));
-          let html = "";
-          snap.forEach(d => {
-            const p = d.data();
-            html += `<div class="card"><div class="usr">@${p.username}</div><p style="margin-bottom:8px;">${p.caption}</p>${p.videoUrl ? `<video src="${p.videoUrl}" controls style="width:100%;border-radius:8px;margin-bottom:8px;"></video>` : ""}<button onclick="lk('${d.id}',${p.likes||0})" style="background:#222;color:#fff;border:none;padding:6px 12px;border-radius:8px;">❤️ ${p.likes||0}</button></div>`;
-          });
-          feed.innerHTML = html || "<p style='color:#888;'>No posts yet. Tap Post below!</p>";
+          posts = [];
+          snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
+          if (!posts.length) {
+            feed.innerHTML = "<p style='padding:20px;color:#888;'>No posts yet. Tap Create (+) below!</p>";
+            return;
+          }
+          feed.innerHTML = posts.map(p => `
+            <div class="v-slide" onclick="togglePlay(this)">
+              ${p.videoUrl ? `<video class="v-media" src="${p.videoUrl}" autoplay loop playsinline></video><div class="pause-icon">⏸</div>`
+                : p.photoData ? `<img class="v-media" src="${p.photoData}">`
+                : `<div style="padding:24px;font-size:22px;text-align:center;">${p.caption}</div>`}
+              <div class="v-info">
+                <div style="font-weight:bold;color:#ff5722;font-size:16px;">@${p.username}</div>
+                <p style="margin:4px 0;">${p.caption}</p>
+                <small style="color:#ff9800;">${p.song || ''}</small>
+              </div>
+              <div class="v-acts" onclick="event.stopPropagation()">
+                <button class="v-btn" onclick="addView('${p.id}',${p.views||0},'${p.userId||''}')">👁<span class="v-cnt">${p.views||0}</span></button>
+                <button class="v-btn" onclick="lk('${p.id}',${p.likes||0})">❤️<span class="v-cnt">${p.likes||0}</span></button>
+                <button class="v-btn" onclick="openC('${p.id}')">💬<span class="v-cnt">${(p.comments||[]).length}</span></button>
+                <button class="v-btn" onclick="shareP('${p.caption}')">↗️<span class="v-cnt">Share</span></button>
+              </div>
+            </div>
+          `).join("");
         }
 
-        pub.onclick = async () => {
-          if (!cap.value.trim()) return alert("Enter caption!");
-          await C.addDoc(C.collection(db, "videos"), { userId: auth.currentUser.uid, username: me.username || "creator", caption: cap.value.trim(), videoUrl: vurl.value.trim(), likes: 0 });
-          alert("Saved to Firestore!");
-          cap.value = vurl.value = "";
-          go('home', document.querySelector('.nav button'));
+        window.addView = async (id, v, ownerId) => {
+          await C.updateDoc(C.doc(db, "videos", id), { views: v + 1 });
+          if (ownerId) {
+            const uRef = C.doc(db, "users", ownerId);
+            const uSnap = await C.getDoc(uRef);
+            if (uSnap.exists()) {
+              const newW = Number(uSnap.data().wallet || 0) + 0.05;
+              await C.updateDoc(uRef, { wallet: newW });
+              if (ownerId === auth.currentUser.uid) pWal.innerText = wDisp.innerText = "₹" + newW.toFixed(2);
+            }
+          }
           load();
         };
 
         window.lk = async (id, n) => { await C.updateDoc(C.doc(db, "videos", id), { likes: n + 1 }); load(); };
+
+        window.openC = (id) => {
+          activePostId = id;
+          const p = posts.find(x => x.id === id);
+          cList.innerHTML = (p.comments || []).map(c => `<p style="padding:6px 0;border-bottom:1px solid #222;font-size:13px;"><strong>@${c.u}:</strong> ${c.t}</p>`).join("") || "No comments yet.";
+          cModal.style.display = "block";
+        };
+
+        cSend.onclick = async () => {
+          if (!cInp.value.trim()) return;
+          const p = posts.find(x => x.id === activePostId);
+          const updated = [...(p.comments || []), { u: me.username || "user", t: cInp.value.trim() }];
+          await C.updateDoc(C.doc(db, "videos", activePostId), { comments: updated });
+          cInp.value = "";
+          cModal.style.display = "none";
+          load();
+        };
+
+        window.shareP = (txt) => {
+          if (navigator.share) navigator.share({ title: "Deshi Tok", text: txt, url: location.href });
+          else alert("Link copied: " + location.href);
+        };
+
+        window.doSearch = () => {
+          const q = qInp.value.toLowerCase();
+          sRes.innerHTML = posts.filter(p => (p.username||"").toLowerCase().includes(q) || (p.caption||"").toLowerCase().includes(q))
+            .map(p => `<div style="background:#141414;padding:12px;border-radius:10px;margin-bottom:8px;"><strong style="color:#ff5722;">@${p.username}</strong><p>${p.caption}</p></div>`).join("");
+        };
+
+        pub.onclick = async () => {
+          if (!cap.value.trim() && !capturedData && !vurl.value.trim()) return alert("Click photo, add video URL, or write caption!");
+          await C.addDoc(C.collection(db, "videos"), {
+            userId: auth.currentUser.uid, username: me.username || "creator",
+            caption: cap.value.trim(), videoUrl: vurl.value.trim(), photoData: capturedData,
+            song: songSel.value, likes: 0, views: 0, comments: []
+          });
+          alert("Published to Firestore!");
+          cap.value = vurl.value = capturedData = "";
+          snapImg.style.display = "none";
+          go('home', document.querySelector('.nav button'));
+          load();
+        };
+
         out.onclick = async () => { await B.signOut(auth); location.href = "login.html"; };
-      } catch (e) { feed.innerHTML = "<p style='color:#ff5722;'>Error: " + e.message + "</p>"; }
+      } catch (e) { feed.innerHTML = "<p style='padding:20px;color:#ff5722;'>Error: " + e.message + "</p>"; }
     })();
   </script>
 </body>
